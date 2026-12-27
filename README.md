@@ -2,6 +2,8 @@
 
 My home page: phone apps, web apps and 3D work, with a live gyroscope and a turning car. Made with Vite, three.js and WebGL.
 
+**Live: https://dell93478-del.github.io/Yeshwanth-Portfolio/**
+
 - `npm install`, then `npm run dev` opens it at http://localhost:5190
 - `npm run build` makes the final site in `dist/`
 - Contact links: `src/content.js`. Text: `index.html`. Colours and layout: `src/style.css`
