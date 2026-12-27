@@ -1,0 +1,15 @@
+# Yeshwanth's portfolio
+
+My home page: phone apps, web apps and 3D work, with a live gyroscope and a turning car. Made with Vite, three.js and WebGL.
+
+- `npm install`, then `npm run dev` opens it at http://localhost:5190
+- `npm run build` makes the final site in `dist/`
+- Contact links: `src/content.js`. Text: `index.html`. Colours and layout: `src/style.css`
+
+My CV is in its own repository, `Yeshwanth-CV`. The CV link in the menu goes to `../Yeshwanth-CV/`, which works when both are published next to each other, as on GitHub Pages.
+
+## Credits
+
+- Car: "Audi e-Tron GT - made with Blender" by gbarzu, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), repainted and rendered. Keep this credit on the site.
+- Fonts: SIL Open Font License, from Fontsource.
+- Studio light: "Studio Small 09" from Poly Haven, CC0.
