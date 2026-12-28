@@ -53,7 +53,8 @@ h1{position:relative;margin:0;flex:0 0 46%;font-weight:400}
 .name{--far:-18px}
 .script{--far:38px}
 .spot{pointer-events:none}
-.sculpt{position:relative;z-index:1}
+a.spot{pointer-events:auto} /* a project's picture opens its site */
+.sculpt{display:block;position:relative;z-index:1}
 .sculpt canvas{position:absolute;inset:0;margin:auto;height:100%;width:auto}
 .hero .sculpt{position:absolute;left:50%;top:50%;height:min(56vw,96vh);aspect-ratio:760/880;transform:translateX(-50%)}
 
@@ -78,6 +79,7 @@ section:has(+[data-edge=sunrise]){padding-bottom:var(--sunrise)!important}
 
 .intro{display:grid;grid-template-columns:1fr 1fr;gap:min(48vw,86vh);padding-block:clamp(44px,8vh,90px) clamp(60px,10vh,110px)}
 h2{font-family:'Anybody Variable',sans-serif;font-stretch:70%;font-weight:900;font-size:36px;line-height:1;text-transform:uppercase}
+h2 a{text-decoration:none}
 .col{display:grid;gap:16px;align-content:start;justify-items:start}
 .button{display:inline-flex;align-items:center;min-height:50px;padding:0 24px;border-radius:99px;background:var(--ink);color:var(--gold);font-weight:600;text-decoration:none}
 .button:hover{background:#3a2f28}

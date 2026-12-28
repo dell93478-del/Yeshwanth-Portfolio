@@ -36,10 +36,10 @@ export function details({ letters = '', drift = '', arrive = '', words = '' }) {
     once(h, () => { h.classList.remove('wait'); h.animate({ opacity: [0, 1], scale: ['1 .2', '1 1'] }, { duration: 700, easing: 'cubic-bezier(.16,.9,.25,1)' }); });
   }
   const heads = $$(mouse && letters || 'none').map(h => {
-    const base = +getComputedStyle(h).fontWeight, thin = Math.max(100, base - 640), text = h.textContent, all = make('span', '');
-    h.setAttribute('aria-label', text); all.setAttribute('aria-hidden', 'true');
+    const base = +getComputedStyle(h).fontWeight, thin = Math.max(100, base - 640), text = h.textContent, all = make('span', ''), inside = h.querySelector('a') ?? h;
+    inside.setAttribute('aria-label', text); all.setAttribute('aria-hidden', 'true');
     const chars = [...text].map(t => { if (t === ' ') { all.append(' '); return null; } const c = make('span', 'ch'); c.textContent = t; c.style.setProperty('--g', thin); all.append(c); return c; }).filter(Boolean);
-    h.replaceChildren(all);
+    inside.replaceChildren(all);
     const head = { h, home: h.closest('section'), chars, base, thin, ready: false };
     once(h, () => {
       chars.forEach((c, i) => { c.style.transitionDelay = i * 38 + 'ms'; c.style.setProperty('--g', base); });
