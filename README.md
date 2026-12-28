@@ -2,7 +2,7 @@
 
 My home page: phone apps, web apps and 3D work, with a live gyroscope and a turning car. Made with Vite, three.js and WebGL.
 
-**Live: https://yeshwanth-reddy-portfolio.vercel.app** (also on GitHub Pages: https://dell93478-del.github.io/Yeshwanth-Portfolio/)
+**Live: https://yeshwanth-developer.vercel.app** (also on GitHub Pages: https://dell93478-del.github.io/Yeshwanth-Portfolio/)
 
 - `npm install`, then `npm run dev` opens it at http://localhost:5190
 - `npm run build` makes the final site in `dist/`
