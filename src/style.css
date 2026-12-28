@@ -1,16 +1,23 @@
 @import '@fontsource-variable/anybody/standard.css';
 @import '@fontsource-variable/instrument-sans';
-@import '@fontsource/pinyon-script';
 @import './details.css';
 
-:root{--ink:#1a1512;--gold:#f4b53f;--blue:#7c97ff;--gutter:max(3.6vw,18px)}
+/* The same fonts with only the plain letters, which is all the page needs and about half the size. The full ones above are fetched only for other letters, like an accent */
+@font-face{font-family:'Anybody Variable';src:url(/src/fonts/anybody.woff2) format('woff2');font-weight:100 900;font-stretch:50% 150%;font-display:swap;unicode-range:U+20-7E,U+B7,U+2013-2014,U+2018-2019,U+201C-201D,U+2022,U+2026}
+@font-face{font-family:'Instrument Sans Variable';src:url(/src/fonts/instrument-sans.woff2) format('woff2');font-weight:400 700;font-display:swap;unicode-range:U+20-7E,U+B7,U+2013-2014,U+2018-2019,U+201C-201D,U+2022,U+2026}
+/* Only the letters of the word "Developer", which is all this script is used for */
+@font-face{font-family:'Pinyon Script';src:url(/src/fonts/pinyon-developer.woff2) format('woff2');font-display:swap}
+
+:root{--dome:12vw;--slant:10vw;--blocks:calc(100vw/9);--sunrise:22vw;--ink:#1a1512;--gold:#f4b53f;--blue:#7c97ff;--gutter:max(3.6vw,18px)}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;background:var(--ink)}
+main{overflow-x:clip} /* so a heading that is too wide for a moment, before the fonts are here, never zooms a phone out */
 body{margin:0;color:var(--gold);font:17px/1.5 'Instrument Sans Variable',system-ui,sans-serif;overflow-x:clip}
-#stage{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+#stage{position:fixed;inset:0 0 auto;width:100%;height:100vh;height:100lvh;z-index:1;pointer-events:none}
 .txt{position:relative;z-index:2}
 a{color:inherit;text-underline-offset:.2em}
 p,h2,h3,ul{margin:0}
+p{text-wrap:pretty}
 :focus-visible{outline:3px solid currentColor;outline-offset:4px}
 .skip{position:fixed;left:16px;top:-80px;z-index:9;background:var(--gold);color:var(--ink);padding:12px 18px}
 .skip:focus{top:12px}
@@ -26,7 +33,7 @@ header{display:flex;justify-content:space-between;align-items:center;padding:16p
 .mark{width:46px;height:46px;border:1.5px solid;display:grid;place-items:center}
 .mark svg{width:30px;fill:currentColor}
 nav{display:flex;gap:clamp(16px,3vw,44px)}
-nav a{text-decoration:none;padding:11px 0}
+nav a{text-decoration:none;padding:11px 0;min-width:44px;text-align:center}
 nav a{background:linear-gradient(currentColor 0 0) 0 78%/0 1.5px no-repeat;transition:background-size .4s cubic-bezier(.2,.8,.2,1)}
 nav a:hover{background-size:100% 1.5px}
 .mark svg{transition:scale .3s,rotate .3s}
@@ -52,13 +59,17 @@ h1{position:relative;margin:0;flex:0 0 46%;font-weight:400}
 
 /* Where one section slides over the last. --e goes from 0 to 1 as it settles */
 .edge{position:absolute;z-index:3;left:0;bottom:calc(100% - 1px);width:100%;display:block;pointer-events:none;background:inherit;transform-origin:bottom;transform:scaleY(calc(1 - var(--e,0)))}
-.dome{height:12vw} /* details.js cuts the curve */
-.slant{height:10vw;clip-path:polygon(0 100%,100% 0,100% 100%)}
+.dome{height:var(--dome)} /* details.js cuts the curve */
+.slant{height:var(--slant);clip-path:polygon(0 100%,100% 0,100% 100%)}
 .slant.left{clip-path:polygon(0 0,100% 100%,0 100%)}
-.blocks{height:calc(100vw/36*4);background:none;transform:none;image-rendering:pixelated}
-.sunrise{height:25vw;background:radial-gradient(98% 100% at 50% 100%,var(--ink) 52%,#6d1c08 60%,#dd4a0c 71%,#ff8f22 83%,#ff8f2200)}
+.blocks{height:var(--blocks);background:none;transform:none;image-rendering:pixelated}
+.sunrise{height:var(--sunrise);background:radial-gradient(98% 100% at 50% 100%,var(--ink) 52%,#6d1c08 60%,#dd4a0c 71%,#ff8f22 83%,#ff8f2200)}
 
-.intro,.wide,.duo{padding-bottom:max(9vw,72px)!important} /* room for the next section to rise */
+/* Room for the next section to rise, so it never covers the last words or buttons of this one */
+section:has(+[data-edge=dome]){padding-bottom:calc(var(--dome) + 12px)!important}
+section:has(+[data-edge^=slant]){padding-bottom:calc(var(--slant) + 12px)!important}
+section:has(+[data-edge=blocks]){padding-bottom:calc(var(--blocks) + 12px)!important}
+section:has(+[data-edge=sunrise]){padding-bottom:var(--sunrise)!important}
 
 .ticker{position:relative;background:var(--gold);color:var(--ink);overflow:hidden;white-space:nowrap;padding:9px 0;font-weight:600}
 .ticker div{display:inline-block;animation:run 40s linear infinite}
@@ -106,11 +117,12 @@ h3{font-size:17px;margin-bottom:10px}
 .links .button{background:var(--gold);color:var(--ink)}
 .note{border:2px dashed;padding:12px 16px}
 
-@media(max-width:800px){
-  body{font-size:16px}
-  .dome,.slant{height:20vw}
-  .blocks{height:calc(100vw/16*4)}
-  .sunrise{height:42vw}
+/* Phones held sideways */
+@media(max-width:800px) and (orientation:landscape){.intro{gap:8vw}.hero .sculpt{height:min(44vw,80vh)}}
+/* Phones and tablets held upright. details.js uses the same rule */
+@media(max-width:1100px) and (orientation:portrait){
+  :root{--dome:18vw;--slant:16vw;--blocks:25vw;--sunrise:36vw}
+  body{font-size:clamp(16px,2.2vw,20px)}
   .mark{width:42px;height:42px}
   .marks b:nth-of-type(odd){display:none}
   h1{flex:none;height:min(42vw,40vh)}

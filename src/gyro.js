@@ -38,17 +38,15 @@ export function gyroscope(light) {
   }
   const orb = (r, m) => mesh(new THREE.SphereGeometry(r, 72, 48), m);
 
-  return () => {
-    const g = new THREE.Group(), a = ring(3, .62, .22, navy, gold), b = ring(2.4, .5, .18, steel, chrome), c = ring(1.86, .42, .16, gold, gold);
-    marks(a, 3, .62, .22, gold); pins(a, 3, 2.4, false, gold); pins(b, 2.4, 1.86, true, chrome);
-    a.add(b); b.add(c); c.add(orb(1.18, sapphire));
-    const balls = [[.38, chrome, -2.95, 2.7, 1.4], [.21, gold, 3.15, 2.5, 1], [.31, blue, 2.95, -2.5, 1.4], [.15, gold, -2.75, -2.7, 1.4]].map(([r, m, x, y, z]) => { const o = orb(r, m); o.home = [x, y, z]; g.add(o); return o; });
-    g.add(a);
-    return { g, size: 8.1, play(t, k, mx, my) {
-      a.rotation.set(-.16 + Math.sin(t * .31) * .1 + my * .22, -.42 + Math.sin(t * .23) * .26 + mx * .45, Math.sin(t * .17) * .12);
-      b.rotation.x = -1.05 + t * .42 + k * 1.6;
-      c.rotation.y = .8 + t * .66 - k * 1.2;
-      balls.forEach((o, i) => o.position.set(o.home[0], o.home[1] + Math.sin(t * .8 + i * 1.7) * .12, o.home[2]));
-    } };
-  };
+  const g = new THREE.Group(), a = ring(3, .62, .22, navy, gold), b = ring(2.4, .5, .18, steel, chrome), c = ring(1.86, .42, .16, gold, gold);
+  marks(a, 3, .62, .22, gold); pins(a, 3, 2.4, false, gold); pins(b, 2.4, 1.86, true, chrome);
+  a.add(b); b.add(c); c.add(orb(1.18, sapphire));
+  const balls = [[.38, chrome, -2.95, 2.7, 1.4], [.21, gold, 3.15, 2.5, 1], [.31, blue, 2.95, -2.5, 1.4], [.15, gold, -2.75, -2.7, 1.4]].map(([r, m, x, y, z]) => { const o = orb(r, m); o.home = [x, y, z]; g.add(o); return o; });
+  g.add(a);
+  return { g, size: 8.1, play(t, k, mx, my) {
+    a.rotation.set(-.16 + Math.sin(t * .31) * .1 + my * .22, -.42 + Math.sin(t * .23) * .26 + mx * .45, Math.sin(t * .17) * .12);
+    b.rotation.x = -1.05 + t * .42 + k * 1.6;
+    c.rotation.y = .8 + t * .66 - k * 1.2;
+    balls.forEach((o, i) => o.position.set(o.home[0], o.home[1] + Math.sin(t * .8 + i * 1.7) * .12, o.home[2]));
+  } };
 }

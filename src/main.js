@@ -10,7 +10,7 @@ for (let i = 0; i < im.data.length; i += 4) {
   im.data[i] = im.data[i + 1] = im.data[i + 2] = v; im.data[i + 3] = Math.random() * 10;
 }
 g.putImageData(im, 0, 0);
-document.documentElement.style.setProperty('--grain', `url(${c.toDataURL()})`);
+c.toBlob(b => document.documentElement.style.setProperty('--grain', `url(${URL.createObjectURL(b)})`));
 
 const words = ['EV charging', 'AI phone agent', '3D house tours', '3D car showroom', 'Dashboards', 'Online shop', 'Phone apps', 'Coffee house'];
 const strip = document.querySelector('.ticker div');
@@ -29,5 +29,6 @@ if (!items.length && import.meta.env.DEV) {
 details({ letters: '.big,.mid', drift: 'h1,.big,.mid', arrive: '.col,.body,.pairs,.links', words: '.lead' });
 
 import('./sculpture.js').then(m => m.start()).catch(err => console.warn('Sculpture unavailable.', err));
-import('./stage.js').then(m => m.start(document.getElementById('stage')))
+const lamps = ['studio', 'panels'].map(n => fetch(`${import.meta.env.BASE_URL}light/${n}.webp`)); // asked for now, so they arrive together with the 3D code
+import('./stage.js').then(m => m.start(document.getElementById('stage'), lamps))
   .catch(err => console.warn('3D unavailable, showing the page without it.', err));

@@ -9,11 +9,10 @@ export function picture(url) {
   const t = new THREE.Texture();
   t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = 8;
+  t.flipY = false; // the picture is already turned over while it is unpacked, away from the page itself
   t.fetch = async () => {
-    const img = new Image();
-    img.src = url;
-    await img.decode();
-    t.image = img; t.needsUpdate = true;
+    t.image = await createImageBitmap(await (await fetch(url)).blob(), { imageOrientation: 'flipY', colorSpaceConversion: 'none' });
+    t.needsUpdate = true;
     return t;
   };
   return t;
@@ -21,12 +20,14 @@ export function picture(url) {
 
 // The studio lights, saved as small pictures with brightness on a log scale (see sculpture-source/lights/light.py).
 // `top` is the brightest value in the original
-export async function studioLight(url, top) {
-  const img = await createImageBitmap(await (await fetch(url)).blob(), { colorSpaceConversion: 'none' }), { width: w, height: h } = img;
+export async function studioLight(file, top) {
+  const img = await createImageBitmap(await (await file).blob(), { colorSpaceConversion: 'none' }), { width: w, height: h } = img;
   const c = document.createElement('canvas'); c.width = w; c.height = h;
   const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0);
   const level = Uint16Array.from({ length: 256 }, (_, i) => THREE.DataUtils.toHalfFloat((2 ** (i / 255 * Math.log2(1 + top * 16)) - 1) / 16));
-  const t = new THREE.DataTexture(Uint16Array.from(g.getImageData(0, 0, w, h).data, v => level[v]), w, h, THREE.RGBAFormat, THREE.HalfFloatType);
+  const from = g.getImageData(0, 0, w, h).data, to = new Uint16Array(from.length);
+  for (let i = 0; i < from.length; i++) to[i] = level[from[i]];
+  const t = new THREE.DataTexture(to, w, h, THREE.RGBAFormat, THREE.HalfFloatType);
   t.minFilter = t.magFilter = THREE.LinearFilter; t.flipY = true; t.needsUpdate = true;
   return t;
 }

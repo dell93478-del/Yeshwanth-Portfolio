@@ -4,6 +4,19 @@ const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const make = (tag, className) => Object.assign(document.createElement(tag), { className });
 
+// The window, the scroll position and where things sit on the page. Kept up to date here because asking the browser
+// for them in the middle of an animation makes it lay the whole page out again, on every frame. n counts the changes
+export const view = { W: 0, H: 0, y: 0, n: 0 };
+const spots = new Map();
+const put = (el, p) => { const r = el.getBoundingClientRect(); return Object.assign(p, { top: r.top + scrollY, left: r.left, width: r.width, height: r.height }); };
+const look = () => { view.W = document.documentElement.clientWidth; view.H = innerHeight; view.y = scrollY; view.n++; };
+const measure = () => { look(); for (const [el, p] of spots) put(el, p); };
+export const place = el => spots.get(el) ?? (spots.set(el, put(el, {})), spots.get(el)); // only for things that stay still on the page
+look();
+addEventListener('scroll', () => { view.y = scrollY; view.n++; }, { passive: true });
+addEventListener('resize', measure);
+new ResizeObserver(measure).observe(document.body);
+
 // Calls back once, when an element is a little way into the screen (or was already scrolled past)
 const seen = new Map();
 const watch = new IntersectionObserver(list => list.forEach(e => { if (e.isIntersecting) { watch.unobserve(e.target); seen.get(e.target).forEach(fn => fn()); seen.delete(e.target); } }), { rootMargin: '1000000px 0px -9% 0px' });
@@ -17,13 +30,17 @@ export function details({ letters = '', drift = '', arrive = '', words = '' }) {
   }
   if (calm) return;
 
-  // Headings: thin at first, then every letter takes on its weight
-  const heads = $$(letters || 'none').map(h => {
+  // Headings: thin at first, then every letter takes on its weight. Changing the weight is slow work for a phone, so there they unroll instead
+  if (!mouse) for (const h of $$(letters || 'none')) {
+    h.classList.add('wait');
+    once(h, () => { h.classList.remove('wait'); h.animate({ opacity: [0, 1], scale: ['1 .2', '1 1'] }, { duration: 700, easing: 'cubic-bezier(.16,.9,.25,1)' }); });
+  }
+  const heads = $$(mouse && letters || 'none').map(h => {
     const base = +getComputedStyle(h).fontWeight, thin = Math.max(100, base - 640), text = h.textContent, all = make('span', '');
     h.setAttribute('aria-label', text); all.setAttribute('aria-hidden', 'true');
     const chars = [...text].map(t => { if (t === ' ') { all.append(' '); return null; } const c = make('span', 'ch'); c.textContent = t; c.style.setProperty('--g', thin); all.append(c); return c; }).filter(Boolean);
     h.replaceChildren(all);
-    const head = { h, chars, base, thin, ready: false };
+    const head = { h, home: h.closest('section'), chars, base, thin, ready: false };
     once(h, () => {
       chars.forEach((c, i) => { c.style.transitionDelay = i * 38 + 'ms'; c.style.setProperty('--g', base); });
       setTimeout(() => { chars.forEach(c => { c.style.transitionDelay = ''; }); head.ready = true; }, chars.length * 38 + 520);
@@ -43,14 +60,15 @@ export function details({ letters = '', drift = '', arrive = '', words = '' }) {
   for (const li of $$('.score li')) once(li, () => li.animate({ '--w': [0, li.style.getPropertyValue('--w')] }, { duration: 1300, delay: 200, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' }));
 
   // Where two sections meet: a dome, a slanted sheet, a wall of blocks or a sunrise that settles flat as you scroll
+  const small = matchMedia('(max-width:1100px) and (orientation:portrait)'); // the same rule as in style.css
   const edges = $$('[data-edge]').map(section => {
     const kind = section.dataset.edge, blocks = kind === 'blocks', el = make(blocks ? 'canvas' : 'i', `edge ${kind}`);
     el.setAttribute('aria-hidden', 'true');
     const edge = { section, el, blocks };
     if (blocks) {
-      el.width = innerWidth < 800 ? 16 : 36; el.height = 4;
       edge.g = el.getContext('2d'); edge.colours = section.dataset.colours.split(' ');
-      edge.luck = Array.from({ length: el.width * 4 }, () => [Math.random(), Math.random()]);
+      edge.fit = () => { el.width = small.matches ? 16 : 36; el.height = 4; edge.luck = Array.from({ length: el.width * 4 }, () => [Math.random(), Math.random()]); edge.e = null; };
+      edge.fit();
     }
     if (kind === 'dome') el.style.clipPath = `polygon(${Array.from({ length: 61 }, (_, i) => `${(i / .6).toFixed(2)}% ${((i / 30 - 1) ** 2 * 100).toFixed(2)}%`)})`;
     section.prepend(el);
@@ -65,11 +83,11 @@ export function details({ letters = '', drift = '', arrive = '', words = '' }) {
     });
   }
 
-  const slow = $$(drift || 'none').map(el => { el.style.willChange = 'translate'; return [el, el.closest('section,li')]; }), strip = document.querySelector('.ticker div')?.getAnimations()[0];
+  small.addEventListener('change', () => edges.forEach(e => e.fit?.()));
+
+  const slow = $$(drift || 'none').map(el => { el.style.willChange = 'translate'; return [el, el.closest('section,li')]; }), band = document.querySelector('.ticker'), strip = band?.firstElementChild.getAnimations()[0];
   if (strip) strip.currentTime = 4e8; // far from its start, so it can also run backwards
-  let from = scrollY, speed = 0, dirty = true, last = performance.now();
-  addEventListener('scroll', () => { dirty = true; }, { passive: true });
-  addEventListener('resize', () => { dirty = true; });
+  let from = view.y, speed = 0, done = -1, last = performance.now();
   const at = { x: -1e4, y: -1e4, moved: false }, hero = document.querySelector('.name')?.parentElement;
   if (mouse) {
     addEventListener('pointermove', e => { at.x = e.clientX; at.y = e.clientY; at.moved = true; }, { passive: true });
@@ -78,29 +96,29 @@ export function details({ letters = '', drift = '', arrive = '', words = '' }) {
 
   requestAnimationFrame(function tick(now) {
     requestAnimationFrame(tick);
-    const H = innerHeight, dt = Math.min(.1, (now - last) / 1000) || .016, y = scrollY; last = now;
-    if (strip) { // the ticker runs faster, or backwards, with your scrolling
+    const { H, y } = view, dt = Math.min(.1, (now - last) / 1000) || .016; last = now;
+    if (strip && place(band).top < y + H && place(band).top + place(band).height > y) { // the ticker runs faster, or backwards, with your scrolling
       speed += (clamp((y - from) / dt / 420, -9, 9) - speed) * Math.min(1, dt * 7);
-      const rate = Math.round((Math.abs(speed) < .05 ? 1 : speed > 0 ? 1 + speed : Math.min(-1, speed)) * 20) / 20;
-      if (rate !== strip.playbackRate) strip.playbackRate = rate;
+      const rate = Math.round((Math.abs(speed) < .05 ? 1 : speed > 0 ? 1 + speed : Math.min(-1, speed)) * 4) / 4;
+      if (rate !== strip.rate) strip.updatePlaybackRate(strip.rate = rate);
     }
     from = y;
-    if (dirty) {
-      dirty = false; at.moved ||= mouse;
-      const tops = edges.map(e => e.section.getBoundingClientRect().top), boxes = slow.map(([, box]) => box.getBoundingClientRect());
-      edges.forEach((edge, i) => {
-        const e = Math.round(clamp((H - tops[i]) / (H * .62)) * 200) / 200;
+    if (done !== view.n) {
+      done = view.n; at.moved ||= mouse;
+      edges.forEach(edge => {
+        const e = Math.round(clamp((H - place(edge.section).top + y) / (H * .62)) * 200) / 200;
         if (e === edge.e) return;
         edge.e = e; edge.el.style.visibility = e === 1 ? 'hidden' : '';
         edge.blocks ? build(edge, e) : edge.el.style.setProperty('--e', e);
       });
-      slow.forEach(([el], i) => { const r = boxes[i]; if (r.bottom > -H * .3 && r.top < H * 1.3) el.style.translate = `0 ${(clamp(-r.top / H) * H * .11).toFixed(1)}px`; }); // only on the way out, so the edge above never cuts them
+      slow.forEach(([el, box]) => { const { top, height } = place(box); if (top + height > y - H * .3 && top < y + H * 1.3) el.style.translate = `0 ${(clamp((y - top) / H) * H * .11).toFixed(1)}px`; }); // only on the way out, so the edge above never cuts them
     }
     if (at.moved) {
       at.moved = false;
       if (hero && y < H && at.x > 0) { hero.style.setProperty('--mx', (at.x / innerWidth - .5).toFixed(3)); hero.style.setProperty('--my', (at.y / H - .5).toFixed(3)); }
       for (const head of heads) {
-        if (!head.ready) continue;
+        const { top, height } = place(head.home), under = y + at.y;
+        if (!head.ready || !head.lit && (under < top - H * .1 || under > top + height)) continue; // the mouse is over another section
         const r = head.h.getBoundingClientRect(), close = at.y > r.top - r.height * .3 && at.y < r.bottom + r.height * .3 && at.x > r.left - r.height && at.x < r.right + r.height;
         if (!close && !head.lit) continue;
         head.lit = close;

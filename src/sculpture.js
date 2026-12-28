@@ -1,7 +1,7 @@
 // Turns the car smoothly. public/car/ holds a light copy of its 3D shape, path-traced pictures of it every 2 degrees
 // (large ones in hd/, half size for phones), and its shadow. Every point of the shape looks itself up in the two nearest pictures, so nothing ever doubles.
 const COUNT = 28, FROM = 32, TURN = 60; // pictures, first angle and total turn in degrees
-const hd = Math.max(innerWidth, screen.width) * Math.min(devicePixelRatio, 2) > 1100, W = hd ? 2000 : 1000, CROP = [.04, .22, .92, .64]; // the pictures show this part of the view
+const hd = screen.width * Math.min(devicePixelRatio, 2) > 1100, W = hd ? 2000 : 1000, CROP = [.04, .22, .92, .64]; // the pictures show this part of the view
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const base = `${import.meta.env.BASE_URL}car/`, name = i => `${hd ? 'hd/' : ''}${String(i).padStart(2, '0')}.avif`;
 
@@ -107,6 +107,8 @@ export function start() {
     spot.append(c);
     return { spot, n, c, g: c.getContext('2d'), at: COUNT / 2 - .5, shown: -1 };
   });
+  const close = new IntersectionObserver(list => list.forEach(e => { views.find(v => v.spot === e.target).close = e.isIntersecting; }), { rootMargin: '100% 0px' });
+  views.forEach(v => close.observe(v.spot));
   if (!still) addEventListener('pointermove', e => { mouse.x = e.clientX / innerWidth * 2 - 1; }, { passive: true });
   let last = performance.now(), car;
   const plain = err => { // no 3D here: show one picture of it instead
@@ -118,9 +120,9 @@ export function start() {
     const dt = (now - last) / 1000; last = now;
     mouse.s += (mouse.x - mouse.s) * (1 - Math.exp(-dt * 4));
     for (const v of views) {
-      const r = v.spot.getBoundingClientRect();
-      if (r.bottom < -innerHeight || r.top > innerHeight * 2) continue;
+      if (!v.close) continue;
       if (!car) try { car = new Car(); car.load().catch(plain); } catch (err) { car = {}; plain(err); } // only once it is close
+      const r = v.spot.getBoundingClientRect();
       if (!car.ready || !r.width || r.bottom < 0 || r.top > innerHeight || r.right < 0 || r.left > innerWidth) continue;
       const scroll = (r.top + r.height / 2 - innerHeight / 2) / innerHeight, k = COUNT / 32;
       const want = still ? car.mid : COUNT / 2 - .5 + k * (9 * Math.sin(now / 2600 + v.n * 2) + mouse.s * 6 - scroll * 9);
