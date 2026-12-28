@@ -30,7 +30,7 @@
       ]
     },
     {
-      "source": "/(car|cv|demos|light|screens)/(.*\\.(?:avif|webp|jpg|bin|js|css))",
+      "source": "/(car|cv|demos|light|screens)/(.*\\.(?:avif|webp|jpg|bin|js|css|woff2))",
       "headers": [
         {
           "key": "Cache-Control",

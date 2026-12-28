@@ -10,7 +10,7 @@ const rest = () => new Promise(r => setTimeout(r)); // lets the page answer a sc
 
 export async function start(canvas, [studioLamps, panelLamps]) {
   const base = import.meta.env.BASE_URL;
-  const [home, owner, astra, office, ravi, studio, tour, jewels, cafe] = ['evpulse-home', 'evpulse-owner', 'astraflow', 'vennela', 'vennela-phone', 'ar-architects', 'ar-tour', 'aparna-aura', 'cozy-bean'].map(n => picture(`${base}screens/${n}.webp`));
+  const [home, owner, astra, office, ravi, studio, tour, jewels, cafe] = ['evpulse-home', 'evpulse-owner', 'astraflow', 'vennela', 'vennela-phone', 'ar-architects', 'ar-tour', 'aparna-aura', 'aura-coffee'].map(n => picture(`${base}screens/${n}.webp`));
   const [light, panels] = await Promise.all([studioLight(studioLamps, 1), studioLight(panelLamps, 426)]);
 
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
@@ -115,7 +115,7 @@ export async function start(canvas, [studioLamps, panelLamps]) {
   }
   renderer.setAnimationLoop(draw);
   // Everything else after that, one at a time. The gyroscope is lit like a photograph; these keep their exact screen colours
-  for (const [name, make] of [['ev', evpulse], ['ven', pair(office, ravi, blue)], ['arch', pair(studio, tour, gold)], ['astra', astraflow], ['aura', shop(jewels, 1, silver, blue)], ['bean', shop(cafe, -1, blue, silver)]]) {
+  for (const [name, make] of [['ev', evpulse], ['ven', pair(office, ravi, blue)], ['arch', pair(studio, tour, gold)], ['astra', astraflow], ['aura', shop(jewels, 1, silver, blue)], ['coffee', shop(cafe, -1, blue, silver)]]) {
     await rest();
     const act = make(); act.g.traverse(o => { if (o.material) o.material.toneMapped = false; });
     await enter(act, spot(name));
